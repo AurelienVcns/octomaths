@@ -13,5 +13,5 @@ window.OCTO_FIREBASE = {
     messagingSenderId: '',
     appId: ''
   },
-  admins: ['ADMIN_EMAIL']
+  admins: ['aurelien.gme@gmail.com']
 };
