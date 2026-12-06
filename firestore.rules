@@ -1,0 +1,46 @@
+rules_version = '2';
+// OctoMaths : qui peut lire et écrire quoi.
+// Remplace ADMIN_EMAIL par l'adresse Google de l'administrateur (la même que dans config.js).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.token.email in ['ADMIN_EMAIL']; }
+    function isAuthor() { return signedIn() && resource.data.author == request.auth.uid; }
+    function createsAsSelf() { return signedIn() && request.resource.data.author == request.auth.uid; }
+
+    // Forum et fiches : lisibles par tous, publiés par les personnes connectées,
+    // modifiés ou supprimés par leur auteur ou l'admin.
+    match /threads/{id} {
+      allow read: if true;
+      allow create: if createsAsSelf();
+      allow update, delete: if isAuthor() || isAdmin();
+    }
+    match /replies/{id} {
+      allow read: if true;
+      allow create: if createsAsSelf();
+      allow update, delete: if isAuthor() || isAdmin();
+    }
+    match /fiches/{id} {
+      allow read: if true;
+      allow create: if createsAsSelf();
+      allow update, delete: if isAuthor() || isAdmin();
+    }
+
+    // Nom public affiché à côté des messages.
+    match /profiles/{uid} {
+      allow read: if true;
+      allow write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // Progression : privée, seulement pour son propriétaire.
+    match /data/users/{uid}/{doc} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // Statistiques de visite : chacun écrit sa ligne, seul l'admin lit tout.
+    match /visits/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow write: if signedIn() && request.auth.uid == uid;
+    }
+  }
+}
