@@ -13,14 +13,13 @@ Site statique (HTML + JavaScript, aucune compilation). Les comptes Google, le fo
 3. **Firestore Database** → Créer une base de données → mode **production**, région `europe-west`.
 4. Firestore → onglet **Règles** : colle le contenu de [`firestore.rules`](firestore.rules) en remplaçant `ADMIN_EMAIL` par ton adresse Google, puis **Publier**.
 5. Paramètres du projet (roue dentée) → *Vos applications* → icône **Web** `</>` → enregistre une app → copie l'objet `firebaseConfig` dans [`config.js`](config.js), et remplace `ADMIN_EMAIL` par la même adresse.
-6. Authentication → *Settings* → **Domaines autorisés** → ajoute le domaine du site (par exemple `ton-pseudo.github.io`).
+6. Authentication → *Settings* → **Domaines autorisés** → ajoute le domaine du site (`aurelienvcns.github.io`).
 
 ### 2. Hébergement : GitHub Pages (automatique)
 
-Le dépôt contient déjà le workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml).
+Le site est publié sur **https://aurelienvcns.github.io/octomaths/** depuis la branche `gh-pages`.
 
-1. Sur GitHub : *Settings* → *Pages* → *Source* : **GitHub Actions**.
-2. Chaque `git push` sur `main` publie le site à l'adresse `https://ton-pseudo.github.io/octomaths/`.
+Le workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) copie automatiquement les fichiers du site de `main` vers `gh-pages` à chaque `git push` : il suffit de modifier `main`, la mise en ligne prend 1 à 2 minutes.
 
 ### Ou : Firebase Hosting
 

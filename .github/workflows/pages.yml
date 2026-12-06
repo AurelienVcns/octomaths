@@ -1,34 +1,36 @@
 name: Publier sur GitHub Pages
 
+# À chaque modification de main, copie les fichiers du site dans la branche gh-pages,
+# que GitHub Pages publie sur https://aurelienvcns.github.io/octomaths/
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
   group: pages
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  publish:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Préparer le site
+      - name: Copier le site dans gh-pages
         run: |
-          mkdir _site
-          cp index.html *.js _site/
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          mkdir /tmp/site
+          cp index.html *.js /tmp/site/
+          touch /tmp/site/.nojekyll
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch --depth 1 origin gh-pages
+          git checkout -B gh-pages origin/gh-pages
+          git rm -rq --ignore-unmatch .
+          cp -a /tmp/site/. .
+          git add -A
+          if git diff --cached --quiet; then echo "Rien à publier"; exit 0; fi
+          git commit -m "Publication de ${GITHUB_SHA::7}"
+          git push origin gh-pages
